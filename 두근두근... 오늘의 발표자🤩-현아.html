@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>두근두근... 오늘의 발표자🤩</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua (캐주얼 타이틀) & Noto Sans KR (깔끔한 본문) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        display: ['"Jua"', 'sans-serif'],
+                    },
+                    colors: {
+                        mint: {
+                            50: '#F2FBF9',
+                            100: '#E8F8F5',
+                            200: '#C8F0E8',
+                            300: '#A3E4D7',
+                            400: '#5CD6BE',
+                            500: '#1ABC9C',
+                            600: '#16A085',
+                            700: '#117A65',
+                        },
+                        limefresh: {
+                            100: '#EAFAF1',
+                            200: '#D5F5E3',
+                            300: '#ABEBC6',
+                            400: '#58D68D',
+                            500: '#2ECC71',
+                            600: '#28B463',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 전체 배경 및 기본 스크롤 방지/최적화 */
+        body {
+            background: linear-gradient(135deg, #E8F8F5 0%, #EAFAF1 50%, #D5F5E3 100%);
+            min-height: 100dvh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 타로 테이블 & 부채꼴 스프레드 전용 스타일 */
+        .tarot-stage {
+            position: relative;
+            width: 100%;
+            min-height: 290px;
+            overflow: visible;
+            user-select: none;
+        }
+
+        @media (min-width: 640px) {
+            .tarot-stage {
+                min-height: 360px;
+            }
+        }
+
+        .tarot-card-slot {
+            position: absolute;
+            left: 50%;
+            bottom: 10px;
+            transform-origin: 50% 100%;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+            will-change: transform, opacity;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            padding: 0;
+        }
+
+        /* 부채꼴 카드 호버 및 터치 시 크게 위로 솟아오르는 연출 */
+        .tarot-card-slot.selectable:hover .tarot-card-lift,
+        .tarot-card-slot.selectable:focus-visible .tarot-card-lift {
+            transform: translateY(-28px) scale(1.1);
+            box-shadow: 0 22px 34px -4px rgba(16, 185, 129, 0.55), 0 0 0 3.5px #fde047;
+        }
+
+        .tarot-card-slot.selectable:active .tarot-card-lift {
+            transform: translateY(-18px) scale(1.05);
+        }
+
+        .tarot-card-lift {
+            width: 100%;
+            height: 100%;
+            border-radius: 1.05rem;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+            background: linear-gradient(145deg, #10b981, #047857);
+            border: 3px solid #fef9c3;
+            box-shadow: -4px 8px 18px rgba(6, 78, 59, 0.3), inset 0 1px 4px rgba(255, 255, 255, 0.55);
+            background-image:
+                radial-gradient(rgba(254, 240, 138, 0.28) 1.5px, transparent 1.5px),
+                linear-gradient(145deg, #34d399 0%, #10b981 52%, #047857 100%);
+            background-size: 14px 14px, 100% 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 타로 카드 뒷면 골드-민트 이중 장식 테두리 */
+        .tarot-card-lift::after {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1.5px solid rgba(254, 240, 138, 0.65);
+            border-radius: 0.7rem;
+            pointer-events: none;
+        }
+
+        /* 뽑혀서 상단 무대로 이동한 카드의 3D 플립 스타일 */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 뽑힌 카드 뒷면 (뒤집히기 직전) */
+        .card-front {
+            background: linear-gradient(145deg, #34d399, #10b981);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 8px 16px -4px rgba(16, 185, 129, 0.35);
+        }
+
+        /* 뽑힌 카드 앞면 (당첨 이름 공개) */
+        .card-back {
+            background: linear-gradient(180deg, #ffffff 0%, #ecfccb 100%);
+            transform: rotateY(180deg);
+            border: 3px solid #10b981;
+            box-shadow: 0 10px 20px -4px rgba(16, 185, 129, 0.35), 0 0 12px rgba(132, 204, 22, 0.4);
+        }
+
+        /* 뽑힌 카드 컴팩트 규격 */
+        .revealed-card {
+            width: 72px;
+            height: 96px;
+        }
+
+        @media (min-width: 640px) {
+            .revealed-card {
+                width: 82px;
+                height: 108px;
+            }
+        }
+
+        .animate-drawn-card {
+            animation: drawnCardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 커스텀 스크롤바 (명단 영역용) */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #E8F8F5;
+            border-radius: 999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #A3E4D7;
+            border-radius: 999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #1ABC9C;
+        }
+
+        /* 모달 팝업 애니메이션 */
+        @keyframes modalBounce {
+            0% { opacity: 0; transform: scale(0.8); }
+            70% { opacity: 1; transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-modal {
+            animation: modalBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-700 flex flex-col justify-between selection:bg-mint-300 selection:text-mint-700">
+
+    <!-- 폭죽(컨페티) 전용 캔버스 -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+    <!-- 상단 알림 토스트 메시지 (alert() 대체용) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-md pointer-events-none"></div>
+
+    <!-- 메인 컨테이너 -->
+    <div class="w-full max-w-3xl mx-auto px-3 sm:px-5 py-4 flex-1 flex flex-col gap-4">
+        
+        <!-- 1. 상단 헤더 영역 -->
+        <header class="bg-white/90 backdrop-blur-md rounded-3xl px-4 py-3.5 sm:px-6 sm:py-4 shadow-sm border border-mint-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-limefresh-400 to-mint-500 flex items-center justify-center text-white text-xl sm:text-2xl shadow-md shrink-0">
+                    🤩
+                </div>
+                <div>
+                    <h1 class="font-display text-xl sm:text-2xl md:text-3xl text-mint-700 tracking-tight leading-tight">
+                        두근두근... 오늘의 발표자🤩
+                    </h1>
+                    <p class="text-xs sm:text-sm text-mint-600/80 font-medium">
+                        미스터리 카드를 뒤집어 행운의 주인공을 찾아라!
+                    </p>
+                </div>
+            </div>
+
+            <!-- 효과음 음소거 토글 버튼 -->
+            <button id="btn-sound-toggle" type="button" aria-label="효과음 켜기/끄기"
+                class="flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-mint-100 hover:bg-mint-200 active:scale-95 text-mint-700 font-bold text-xs sm:text-sm transition-all border border-mint-300 shrink-0 shadow-xs">
+                <span id="sound-icon" class="text-base sm:text-lg">🔊</span>
+                <span id="sound-label" class="hidden sm:inline">효과음 ON</span>
+            </button>
+        </header>
+
+        <!-- 2. 추첨 컨트롤 & 설정 바 (항상 접근 가능) -->
+        <section class="bg-white/90 backdrop-blur-md rounded-3xl p-4 sm:p-5 shadow-sm border border-mint-200 flex flex-col gap-3.5">
+            
+            <!-- 상단 설정 줄: 뽑을 인원수 & 중복 방지 토글 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- 뽑을 인원수 선택 -->
+                <div class="bg-mint-50 rounded-2xl p-3 border border-mint-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🎯</span>
+                        <div>
+                            <div class="text-xs font-bold text-mint-700">뽑을 인원수</div>
+                            <div class="text-[11px] text-slate-500" id="available-count-hint">남은 후보: 12명</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white rounded-xl p-1 border border-mint-200 shadow-2xs">
+                        <button id="btn-pick-minus" type="button" class="w-8 h-8 rounded-lg bg-mint-100 hover:bg-mint-200 active:scale-90 text-mint-700 font-black text-lg flex items-center justify-center transition">−</button>
+                        <span id="pick-count-display" class="w-9 text-center font-display text-lg text-mint-700">1명</span>
+                        <button id="btn-pick-plus" type="button" class="w-8 h-8 rounded-lg bg-mint-100 hover:bg-mint-200 active:scale-90 text-mint-700 font-black text-lg flex items-center justify-center transition">+</button>
+                    </div>
+                </div>
+
+                <!-- 중복 방지 토글 -->
+                <div class="bg-mint-50 rounded-2xl p-3 border border-mint-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🛡️</span>
+                        <div>
+                            <div class="text-xs font-bold text-mint-700">중복 뽑기 방지</div>
+                            <div class="text-[11px] text-slate-500" id="dedup-status-text">뽑힌 사람은 다음엔 제외</div>
+                        </div>
+                    </div>
+                    <button id="btn-dedup-toggle" type="button" role="switch" aria-checked="true"
+                        class="relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-limefresh-500 transition-colors duration-200 ease-in-out focus:outline-none">
+                        <span id="dedup-knob" class="pointer-events-none inline-block h-7 w-7 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out translate-x-6"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 중복 방지 ON일 때 이미 뽑힌 명단 표시 영역 -->
+            <div id="excluded-panel" class="hidden bg-amber-50/90 border border-amber-200 rounded-2xl p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-amber-800 flex items-center gap-1">
+                        <span>🏅 이미 발표한 학생</span>
+                        <span id="excluded-badge" class="bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full text-[11px]">0명</span>
+                    </span>
+                    <button id="btn-reset-excluded" type="button"
+                        class="text-xs font-bold text-amber-700 hover:text-amber-900 bg-white hover:bg-amber-100 px-2.5 py-1 rounded-xl border border-amber-300 transition active:scale-95">
+                        제외 초기화 ↻
+                    </button>
+                </div>
+                <div id="excluded-chips" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto custom-scrollbar"></div>
+            </div>
+
+            <!-- 명단 관리 아코디언 토글 버튼 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-mint-100">
+                <button id="btn-toggle-roster" type="button"
+                    class="flex items-center gap-2 text-xs sm:text-sm font-bold text-mint-700 bg-mint-100/80 hover:bg-mint-200/80 px-3.5 py-2 rounded-xl transition active:scale-95">
+                    <span>📋 참여 명단 관리 (<span id="total-roster-count">12</span>명)</span>
+                    <span id="roster-arrow" class="transition-transform duration-200">▼</span>
+                </button>
+
+                <!-- 메인 액션 버튼: 카드 섞기 & 배치 -->
+                <button id="btn-shuffle-start" type="button"
+                    class="flex-1 sm:flex-initial bg-gradient-to-r from-limefresh-500 to-mint-500 hover:from-limefresh-600 hover:to-mint-600 text-white font-display text-base sm:text-lg px-5 py-2.5 rounded-2xl shadow-md shadow-mint-500/25 active:scale-95 transition flex items-center justify-center gap-2">
+                    <span>🃏 카드 섞기 & 배치</span>
+                </button>
+            </div>
+
+            <!-- 접이식 명단 관리 패널 -->
+            <div id="roster-panel" class="hidden flex-col gap-3 pt-2 border-t border-dashed border-mint-200">
+                
+                <!-- 개별 추가 입력창 -->
+                <form id="form-add-item" class="flex gap-2">
+                    <input type="text" id="input-item-name" maxlength="16" placeholder="이름 또는 번호 입력 (예: 김민준, 15번)"
+                        class="flex-1 bg-mint-50/70 border border-mint-300 focus:border-mint-500 focus:bg-white focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-medium placeholder:text-slate-400">
+                    <button type="submit"
+                        class="bg-mint-500 hover:bg-mint-600 active:scale-95 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition shrink-0 shadow-xs">
+                        + 추가
+                    </button>
+                </form>
+
+                <!-- 번호 자동 생성기 & 전체 초기화 -->
+                <div class="bg-limefresh-100/70 border border-limefresh-300 rounded-2xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-bold text-mint-700 mr-1">🔢 번호 자동생성:</span>
+                        <input type="number" id="input-range-start" value="1" min="1" max="999" aria-label="시작 번호"
+                            class="w-16 bg-white border border-mint-300 rounded-lg px-2 py-1 text-center text-sm font-bold text-mint-700 focus:outline-none focus:border-mint-500">
+                        <span class="text-xs font-bold text-slate-500">번 ~</span>
+                        <input type="number" id="input-range-end" value="25" min="1" max="999" aria-label="끝 번호"
+                            class="w-16 bg-white border border-mint-300 rounded-lg px-2 py-1 text-center text-sm font-bold text-mint-700 focus:outline-none focus:border-mint-500">
+                        <span class="text-xs font-bold text-slate-500">번</span>
+                        <button id="btn-auto-generate" type="button"
+                            class="ml-1 bg-limefresh-500 hover:bg-limefresh-600 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-2xs">
+                            생성하기
+                        </button>
+                    </div>
+
+                    <button id="btn-clear-all" type="button"
+                        class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 transition active:scale-95 self-end sm:self-auto">
+                        전체 비우기 🗑️
+                    </button>
+                </div>
+
+                <!-- 명단 칩(Chip) 목록 (클릭 시 수정 가능) -->
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+                        <span>💡 항목을 누르면 이름을 수정할 수 있어요!</span>
+                        <span id="roster-chip-summary">총 12개 항목</span>
+                    </div>
+                    <div id="roster-chips-container" class="flex flex-wrap gap-2 max-h-44 overflow-y-auto p-2 bg-mint-50/50 rounded-2xl border border-mint-100 custom-scrollbar">
+                        <!-- JS로 명단 칩 렌더링 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 메인 게임 무대: 미스터리 카드 그리드 영역 -->
+        <main class="flex-1 bg-white/80 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-sm border border-mint-200 flex flex-col justify-between min-h-[360px]">
+            
+            <!-- 게임 안내 상태 바 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-mint-100">
+                <div class="flex items-center gap-2">
+                    <span id="game-status-badge" class="bg-mint-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+                        진행 중
+                    </span>
+                    <p id="game-instruction-text" class="text-sm sm:text-base font-bold text-slate-700">
+                        부채꼴 카드를 <span class="text-mint-600 underline decoration-wavy decoration-limefresh-400">1장</span> 뽑아주세요!
+                    </p>
+                </div>
+
+                <!-- 선생님을 위한 원터치 자동 선택 버튼 -->
+                <button id="btn-auto-pick" type="button"
+                    class="bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5">
+                    <span>⚡ 운명의 자동 선택</span>
+                </button>
+            </div>
+
+            <!-- 상단 무대: 부채꼴에서 뽑힌 카드들이 나란히 정렬되어 뒤집히는 공개 영역 (컴팩트) -->
+            <div id="drawn-stage-wrapper" class="w-full flex flex-col items-center justify-center min-h-[78px] sm:min-h-[92px] bg-gradient-to-b from-mint-50/90 to-limefresh-100/50 rounded-2xl border-2 border-dashed border-mint-300/80 px-3 py-2 mb-1.5 transition-all">
+                <div id="drawn-placeholder" class="flex items-center justify-center gap-1.5 text-center py-1 text-mint-700/80">
+                    <span class="text-base sm:text-lg shrink-0">🔮</span>
+                    <p class="text-xs sm:text-sm font-bold truncate">타로 부채꼴에서 운명의 카드를 골라주세요!</p>
+                </div>
+                <div id="drawn-cards-stage" class="hidden flex-wrap items-center justify-center gap-2 sm:gap-2.5 w-full">
+                    <!-- 뽑힌 카드들이 여기로 이동해 3D 플립됨 -->
+                </div>
+            </div>
+
+            <!-- 하단 타로 테이블: 카드들이 반원 아치형(부채꼴)으로 촤라락 펼쳐지는 무대 -->
+            <div id="tarot-table-container" class="relative w-full flex-1 flex items-end justify-center overflow-hidden pt-8 pb-2 min-h-[290px] sm:min-h-[360px]">
+                <!-- 은은한 타로 매트 아치 가이드 라인 -->
+                <div class="absolute bottom-[-110px] w-[135%] max-w-[760px] h-[340px] rounded-t-full border-t-2 border-mint-300/70 bg-gradient-to-t from-mint-100/60 to-transparent pointer-events-none"></div>
+                
+                <div id="cards-grid" class="tarot-stage">
+                    <!-- JS로 부채꼴 타로 카드 동적 배치 -->
+                </div>
+            </div>
+
+            <!-- 하단 진행도 게이지 -->
+            <div class="mt-2 pt-3 border-t border-mint-100 flex items-center justify-between text-xs text-slate-500">
+                <span>남은 선택 기회: <strong id="remaining-picks-text" class="text-mint-600 text-sm">1</strong>회</span>
+                <span>부채꼴 카드 총 <strong id="total-cards-text" class="text-slate-700">12</strong>장</span>
+            </div>
+        </main>
+    </div>
+
+    <!-- 4. 항목 이름 수정 모달 (prompt() 대체용) -->
+    <div id="edit-modal" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-xl border-2 border-mint-300 animate-modal">
+            <h3 class="font-display text-xl text-mint-700 mb-1">✏️ 이름/번호 수정</h3>
+            <p class="text-xs text-slate-500 mb-3">새로운 이름이나 번호를 입력해 주세요.</p>
+            <input type="text" id="edit-modal-input" maxlength="16"
+                class="w-full bg-mint-50 border border-mint-300 focus:border-mint-500 focus:bg-white focus:outline-none rounded-xl px-3.5 py-2.5 text-base font-bold text-slate-800 mb-4">
+            <div class="flex gap-2 justify-end">
+                <button id="btn-edit-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm transition">취소</button>
+                <button id="btn-edit-save" type="button" class="px-4 py-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white font-bold text-sm transition">저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 최종 발표자 축하 모달 -->
+    <div id="celebration-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl border-4 border-limefresh-400 text-center relative overflow-hidden animate-modal">
+            <!-- 상단 장식 리본 배지 -->
+            <div class="inline-block bg-gradient-to-r from-limefresh-400 to-mint-500 text-white font-display text-sm sm:text-base px-4 py-1 rounded-full shadow-sm mb-3">
+                🎉 미션 성공! 발표자 확정 🎉
+            </div>
+            
+            <h2 class="font-display text-2xl sm:text-3xl text-slate-800 mb-2">
+                축하합니다!<br>오늘의 발표자 🤩
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mb-5">
+                모두 큰 박수로 맞이해 주세요! 👏👏👏
+            </p>
+
+            <!-- 당첨된 발표자 카드 리스트 -->
+            <div id="winners-display-box" class="flex flex-wrap justify-center gap-2.5 mb-6 max-h-48 overflow-y-auto p-2 custom-scrollbar">
+                <!-- JS로 당첨자 배지 삽입 -->
+            </div>
+
+            <!-- 하단 액션 버튼들 -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="btn-modal-close-view" type="button"
+                    class="flex-1 py-3 px-4 rounded-2xl bg-mint-100 hover:bg-mint-200 text-mint-800 font-bold text-sm transition active:scale-95">
+                    카드 화면 보기
+                </button>
+                <button id="btn-modal-next-round" type="button"
+                    class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-limefresh-500 to-mint-500 hover:from-limefresh-600 hover:to-mint-600 text-white font-display text-base sm:text-lg shadow-md shadow-mint-500/30 transition active:scale-95">
+                    다시 섞고 뽑기 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. Web Audio API 자체 효과음 엔진 (외부 파일 URL 없음)
+         * ============================================================================
+         */
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                if (this.enabled) {
+                    this.init();
+                    this.playPop();
+                }
+                return this.enabled;
+            }
+
+            // 경쾌한 버튼 클릭 팝 사운드
+            playPop() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } catch (e) { /* 오디오 차단 예외 무시 */ }
+            }
+            // 카드 섞기 / 배치 사운드 ("촤라락!" 타로 스프레드 연속 톤)
+            playShuffle() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const count = 14;
+                    for (let idx = 0; idx < count; idx++) {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        const startTime = now + idx * 0.032;
+                        const freq = 320 + idx * 38;
+
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, startTime);
+
+                        gain.gain.setValueAtTime(0.11, startTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.065);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+
+                        osc.start(startTime);
+                        osc.stop(startTime + 0.065);
+                    }
+                } catch (e) {}
+            }
+
+            // 카드 1장 뒤집기 효과음 (두근두근 반짝 사운드)
+            playFlip() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.18);
+
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } catch (e) {}
+            }
+
+            // 최종 발표자 확정 팡파레 (화음 아르페지오)
+            playFanfare() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    // C5, E5, G5, C6 + 화음
+                    const melody = [
+                        { freq: 523.25, time: 0.0, dur: 0.14 },
+                        { freq: 659.25, time: 0.11, dur: 0.14 },
+                        { freq: 783.99, time: 0.22, dur: 0.14 },
+                        { freq: 1046.50, time: 0.34, dur: 0.55 },
+                        { freq: 659.25, time: 0.34, dur: 0.55 },
+                        { freq: 783.99, time: 0.34, dur: 0.55 }
+                    ];
+
+                    melody.forEach(note => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        const start = now + note.time;
+
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(note.freq, start);
+
+                        gain.gain.setValueAtTime(0.18, start);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + note.dur);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+
+                        osc.start(start);
+                        osc.stop(start + note.dur);
+                    });
+                } catch (e) {}
+            }
+        }
+
+        const sfx = new SoundEffects();
+
+        /**
+         * ============================================================================
+         * 2. 화려한 폭죽 (컨페티 파티클) 애니메이션 엔진
+         * ============================================================================
+         */
+        class ConfettiManager {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.animId = null;
+                this.colors = ['#2ECC71', '#1ABC9C', '#F1C40F', '#FF6B6B', '#48DBFB', '#FF9FF3', '#54A0FF'];
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            burst() {
+                this.particles = [];
+                const count = 130;
+                const centerX = this.canvas.width / 2;
+                const centerY = this.canvas.height * 0.45;
+
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 5 + Math.random() * 11;
+                    this.particles.push({
+                        x: centerX,
+                        y: centerY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 4,
+                        size: 7 + Math.random() * 7,
+                        color: this.colors[Math.floor(Math.random() * this.colors.length)],
+                        rotation: Math.random() * 360,
+                        rotSpeed: (Math.random() - 0.5) * 12,
+                        gravity: 0.25 + Math.random() * 0.1,
+                        drag: 0.97,
+                        alpha: 1,
+                        shape: Math.random() > 0.4 ? 'rect' : 'circle'
+                    });
+                }
+
+                if (!this.animId) {
+                    this.loop();
+                }
+            }
+
+            loop() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.vx *= p.drag;
+                    p.vy *= p.drag;
+                    p.vy += p.gravity;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rotation += p.rotSpeed;
+                    p.alpha -= 0.008;
+
+                    if (p.alpha <= 0 || p.y > this.canvas.height + 30) {
+                        this.particles.splice(i, 1);
+                        continue;
+                    }
+
+                    this.ctx.save();
+                    this.ctx.globalAlpha = Math.max(0, p.alpha);
+                    this.ctx.translate(p.x, p.y);
+                    this.ctx.rotate((p.rotation * Math.PI) / 180);
+                    this.ctx.fillStyle = p.color;
+
+                    if (p.shape === 'rect') {
+                        this.ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                    } else {
+                        this.ctx.beginPath();
+                        this.ctx.arc(0, 0, p.size / 2.5, 0, Math.PI * 2);
+                        this.ctx.fill();
+                    }
+                    this.ctx.restore();
+                }
+
+                if (this.particles.length > 0) {
+                    this.animId = requestAnimationFrame(() => this.loop());
+                } else {
+                    this.animId = null;
+                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                }
+            }
+        }
+
+        const confetti = new ConfettiManager('confetti-canvas');
+
+        /**
+         * ============================================================================
+         * 3. 앱 상태 관리 (State)
+         * ============================================================================
+         */
+        const state = {
+            // 초기 샘플 데이터 (1번 ~ 12번)
+            roster: Array.from({ length: 12 }, (_, i) => ({
+                id: 'item_' + (i + 1) + '_' + Date.now(),
+                label: `${i + 1}번`
+            })),
+            excludedIds: new Set(),     // 중복 방지 ON일 때 제외된 ID 집합
+            preventDuplicate: true,     // 중복 방지 토글 상태
+            pickCount: 1,               // 한 번에 뽑을 인원수
+            deck: [],                   // 현재 바닥에 깔린 섞인 카드 배열
+            flippedIndices: new Set(),  // 현재 라운드에서 뒤집힌 카드 인덱스
+            isRoundFinished: false,     // 현재 라운드 종료 여부
+            isAutoPicking: false,       // 자동 선택 진행 중 잠금
+            editingItemId: null         // 수정 중인 명단 항목 ID
+        };
+
+        /**
+         * ============================================================================
+         * 4. DOM 요소 참조
+         * ============================================================================
+         */
+        const els = {
+            soundToggleBtn: document.getElementById('btn-sound-toggle'),
+            soundIcon: document.getElementById('sound-icon'),
+            soundLabel: document.getElementById('sound-label'),
+            
+            pickMinusBtn: document.getElementById('btn-pick-minus'),
+            pickPlusBtn: document.getElementById('btn-pick-plus'),
+            pickCountDisplay: document.getElementById('pick-count-display'),
+            availableCountHint: document.getElementById('available-count-hint'),
+
+            dedupToggleBtn: document.getElementById('btn-dedup-toggle'),
+            dedupKnob: document.getElementById('dedup-knob'),
+            dedupStatusText: document.getElementById('dedup-status-text'),
+            excludedPanel: document.getElementById('excluded-panel'),
+            excludedBadge: document.getElementById('excluded-badge'),
+            excludedChips: document.getElementById('excluded-chips'),
+            resetExcludedBtn: document.getElementById('btn-reset-excluded'),
+
+            toggleRosterBtn: document.getElementById('btn-toggle-roster'),
+            rosterArrow: document.getElementById('roster-arrow'),
+            rosterPanel: document.getElementById('roster-panel'),
+            totalRosterCount: document.getElementById('total-roster-count'),
+            rosterChipSummary: document.getElementById('roster-chip-summary'),
+            rosterChipsContainer: document.getElementById('roster-chips-container'),
+
+            addItemForm: document.getElementById('form-add-item'),
+            itemNameInput: document.getElementById('input-item-name'),
+            rangeStartInput: document.getElementById('input-range-start'),
+            rangeEndInput: document.getElementById('input-range-end'),
+            autoGenerateBtn: document.getElementById('btn-auto-generate'),
+            clearAllBtn: document.getElementById('btn-clear-all'),
+
+            shuffleStartBtn: document.getElementById('btn-shuffle-start'),
+            autoPickBtn: document.getElementById('btn-auto-pick'),
+            gameStatusBadge: document.getElementById('game-status-badge'),
+            gameInstructionText: document.getElementById('game-instruction-text'),
+            drawnStageWrapper: document.getElementById('drawn-stage-wrapper'),
+            drawnPlaceholder: document.getElementById('drawn-placeholder'),
+            drawnCardsStage: document.getElementById('drawn-cards-stage'),
+            tarotTableContainer: document.getElementById('tarot-table-container'),
+            cardsGrid: document.getElementById('cards-grid'),
+            remainingPicksText: document.getElementById('remaining-picks-text'),
+            totalCardsText: document.getElementById('total-cards-text'),
+
+            editModal: document.getElementById('edit-modal'),
+            editModalInput: document.getElementById('edit-modal-input'),
+            editCancelBtn: document.getElementById('btn-edit-cancel'),
+            editSaveBtn: document.getElementById('btn-edit-save'),
+
+            celebrationModal: document.getElementById('celebration-modal'),
+            winnersDisplayBox: document.getElementById('winners-display-box'),
+            modalCloseViewBtn: document.getElementById('btn-modal-close-view'),
+            modalNextRoundBtn: document.getElementById('btn-modal-next-round'),
+
+            toastContainer: document.getElementById('toast-container')
+        };
+
+        /**
+         * ============================================================================
+         * 5. 유틸리티 함수 (토스트 알림, 배열 셔플 등)
+         * ============================================================================
+         */
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            const bgClass = type === 'warn' 
+                ? 'bg-amber-500 text-white' 
+                : 'bg-mint-700 text-white';
+            
+            toast.className = `${bgClass} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-bold text-center transition-all duration-300 transform translate-y-0 opacity-100`;
+            toast.textContent = message;
+            els.toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+
+        // Fisher-Yates 무작위 섞기 알고리즘
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 현재 추첨 가능한 후보 목록 반환
+        function getEligibleCandidates() {
+            if (!state.preventDuplicate) {
+                return [...state.roster];
+            }
+            return state.roster.filter(item => !state.excludedIds.has(item.id));
+        }
+
+        /**
+         * ============================================================================
+         * 6. UI 렌더링 및 동기화 함수
+         * ============================================================================
+         */
+        function syncControlsAndRoster() {
+            const eligible = getEligibleCandidates();
+            const eligibleCount = eligible.length;
+
+            // 뽑을 인원수 상한선 자동 보정 (최소 1명, 최대 남은 후보 수)
+            if (eligibleCount > 0 && state.pickCount > eligibleCount) {
+                state.pickCount = eligibleCount;
+            } else if (eligibleCount === 0) {
+                state.pickCount = 1;
+            }
+
+            els.pickCountDisplay.textContent = `${state.pickCount}명`;
+            els.availableCountHint.textContent = `남은 후보: ${eligibleCount}명`;
+            els.totalRosterCount.textContent = state.roster.length;
+            els.rosterChipSummary.textContent = `총 ${state.roster.length}개 항목`;
+
+            // 중복 방지 토글 UI 반영
+            if (state.preventDuplicate) {
+                els.dedupToggleBtn.classList.remove('bg-slate-300');
+                els.dedupToggleBtn.classList.add('bg-limefresh-500');
+                els.dedupToggleBtn.setAttribute('aria-checked', 'true');
+                els.dedupKnob.classList.remove('translate-x-0');
+                els.dedupKnob.classList.add('translate-x-6');
+                els.dedupStatusText.textContent = '뽑힌 사람은 다음엔 제외';
+            } else {
+                els.dedupToggleBtn.classList.remove('bg-limefresh-500');
+                els.dedupToggleBtn.classList.add('bg-slate-300');
+                els.dedupToggleBtn.setAttribute('aria-checked', 'false');
+                els.dedupKnob.classList.remove('translate-x-6');
+                els.dedupKnob.classList.add('translate-x-0');
+                els.dedupStatusText.textContent = '전체 명단에서 계속 추첨';
+            }
+
+            // 제외된 명단 패널 렌더링
+            const excludedItems = state.roster.filter(item => state.excludedIds.has(item.id));
+            if (state.preventDuplicate && excludedItems.length > 0) {
+                els.excludedPanel.classList.remove('hidden');
+                els.excludedBadge.textContent = `${excludedItems.length}명`;
+                els.excludedChips.innerHTML = excludedItems.map(item => `
+                    <span class="inline-flex items-center gap-1 bg-white border border-amber-300 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-xl">
+                        <span>${escapeHtml(item.label)}</span>
+                        <button type="button" onclick="restoreExcludedItem('${item.id}')" title="후보로 복귀" class="text-amber-500 hover:text-amber-800 ml-0.5">✕</button>
+                    </span>
+                `).join('');
+            } else {
+                els.excludedPanel.classList.add('hidden');
+            }
+
+            // 전체 명단 칩(Chip) 렌더링
+            if (state.roster.length === 0) {
+                els.rosterChipsContainer.innerHTML = `
+                    <div class="w-full text-center py-4 text-xs text-slate-400">
+                        등록된 항목이 없습니다. 위에서 이름이나 번호를 추가해 주세요!
+                    </div>
+                `;
+            } else {
+                els.rosterChipsContainer.innerHTML = state.roster.map(item => {
+                    const isExcluded = state.preventDuplicate && state.excludedIds.has(item.id);
+                    return `
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition
+                            ${isExcluded 
+                                ? 'bg-slate-100 border-slate-200 text-slate-400 line-through' 
+                                : 'bg-white border-mint-300 text-mint-800 hover:border-mint-500 shadow-2xs'}">
+                            <button type="button" onclick="openEditModal('${item.id}')" class="hover:underline text-left">
+                                ${escapeHtml(item.label)}
+                            </button>
+                            <button type="button" onclick="removeRosterItem('${item.id}')" aria-label="삭제"
+                                class="text-slate-400 hover:text-rose-500 font-black ml-0.5 transition">
+                                ×
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /**
+         * ============================================================================
+         * 7. 타로 부채꼴 스프레드 & 카드 뽑기 로직
+         * ============================================================================
+         */
+        function startNewCardRound(playSound = true) {
+            const eligible = getEligibleCandidates();
+
+            // 상단 뽑힌 카드 무대 초기화
+            resetDrawnStage();
+
+            if (eligible.length === 0) {
+                if (state.roster.length > 0 && state.preventDuplicate) {
+                    showToast('모든 학생이 발표를 완료했습니다! 제외 명단을 초기화해 주세요 🎉', 'warn');
+                } else {
+                    showToast('추첨할 명단이 비어 있습니다. 명단을 먼저 추가해 주세요!', 'warn');
+                }
+                renderEmptyCardState();
+                return;
+            }
+
+            if (playSound) sfx.playShuffle();
+
+            // 후보 명단 무작위 셔플 및 상태 초기화
+            state.deck = shuffleArray(eligible);
+            state.flippedIndices.clear();
+            state.isRoundFinished = false;
+            state.isAutoPicking = false;
+
+            // 뽑을 인원수가 현재 덱 크기보다 크면 조정
+            if (state.pickCount > state.deck.length) {
+                state.pickCount = state.deck.length;
+                els.pickCountDisplay.textContent = `${state.pickCount}명`;
+            }
+
+            renderTarotFanSpread(true);
+            updateGameStatusHeader();
+        }
+
+        function resetDrawnStage() {
+            els.drawnPlaceholder.classList.remove('hidden');
+            els.drawnCardsStage.classList.add('hidden');
+            els.drawnCardsStage.classList.remove('flex');
+            els.drawnCardsStage.innerHTML = '';
+        }
+
+        function renderEmptyCardState() {
+            els.cardsGrid.className = 'w-full flex items-center justify-center';
+            els.cardsGrid.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-8 text-center gap-3">
+                    <div class="text-4xl">📭</div>
+                    <p class="text-sm font-bold text-slate-600">펼칠 후보 카드가 없습니다.</p>
+                    ${state.roster.length > 0 && state.preventDuplicate ? `
+                        <button type="button" onclick="resetExcludedAll()"
+                            class="bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-xs px-4 py-2 rounded-xl shadow-xs transition">
+                            제외 명단 초기화하고 다시 펼치기 ↻
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+            els.remainingPicksText.textContent = '0';
+            els.totalCardsText.textContent = '0';
+        }
+
+        /**
+         * 화면 폭과 카드 총 개수에 맞춰 부채꼴(반원 아치) 좌표를 계산하고
+         * 왼쪽에서 오른쪽으로 "촤라락!" 순차 펼쳐지는 스프레드 렌더링
+         */
+        function renderTarotFanSpread(animateSpread = true) {
+            const total = state.deck.length;
+            els.totalCardsText.textContent = total;
+            els.cardsGrid.className = 'tarot-stage';
+
+            if (total === 0) return;
+
+            const containerWidth = els.tarotTableContainer.clientWidth || Math.min(window.innerWidth - 32, 740);
+            const isMobile = containerWidth < 520;
+
+            // 대형 타로 카드 규격 (모바일 96x142, 태블릿/데스크톱 122x180)
+            const cardWidth = isMobile ? 96 : 122;
+            const cardHeight = isMobile ? 142 : 180;
+
+            // 부채꼴 각도 및 아치 낙차 계산 (화면 가로 88~92%를 웅장하게 채움)
+            const maxAngle = total === 1 ? 0 : Math.min(isMobile ? 38 : 44, Math.max(16, total * 3.6));
+            const startAngle = -maxAngle / 2;
+            const angleStep = total > 1 ? maxAngle / (total - 1) : 0;
+
+            // 좌우 끝 카드 중심이 잘리지 않고 화면 폭을 최대로 활용하도록 반지름 계산
+            const maxSpreadHalfWidth = Math.max(70, (containerWidth - cardWidth - 16) / 2);
+            const halfAngleRad = ((maxAngle / 2) * Math.PI) / 180;
+            const radius = halfAngleRad > 0.04
+                ? Math.min(isMobile ? 380 : 480, Math.max(180, maxSpreadHalfWidth / Math.sin(halfAngleRad)))
+                : 320;
+
+            // 양끝 카드의 아치형 세로 낙차 (42px ~ 64px)
+            const maxArcDrop = total === 1 ? 0 : Math.min(isMobile ? 48 : 64, Math.max(36, (1 - Math.cos(halfAngleRad)) * radius * 0.95));
+            const cosHalf = Math.cos(halfAngleRad);
+            const cosSpan = Math.max(0.001, 1 - cosHalf);
+
+            // 컨테이너 높이를 대형 카드와 호버 상승 여백에 맞춰 넉넉히 확보
+            els.cardsGrid.style.height = `${cardHeight + Math.round(maxArcDrop) + (isMobile ? 64 : 84)}px`;
+
+            els.cardsGrid.innerHTML = state.deck.map((item, idx) => {
+                const isDrawn = state.flippedIndices.has(idx);
+                const angleDeg = startAngle + idx * angleStep;
+                const angleRad = (angleDeg * Math.PI) / 180;
+
+                // 좌우 전개 X 및 부드러운 곡선 아치 Y 오프셋
+                const x = halfAngleRad > 0.04
+                    ? (Math.sin(angleRad) / Math.sin(halfAngleRad)) * maxSpreadHalfWidth
+                    : 0;
+                const normalizedDrop = total > 1 ? (1 - Math.cos(angleRad)) / cosSpan : 0;
+                const y = normalizedDrop * maxArcDrop;
+
+                // 초기 촤라락 애니메이션 시작 위치 (중앙 하단에 뭉쳐있음)
+                const initialTransform = `translate(-50%, 14px) rotate(0deg) scale(0.84)`;
+                const targetTransform = `translate(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px) rotate(${angleDeg.toFixed(1)}deg)`;
+
+                return `
+                    <button type="button" id="tarot-slot-${idx}" onclick="handleCardClick(${idx})"
+                        aria-label="${idx + 1}번째 타로 카드 선택"
+                        style="
+                            width: ${cardWidth}px;
+                            height: ${cardHeight}px;
+                            z-index: ${idx + 1};
+                            transform: ${animateSpread ? initialTransform : targetTransform};
+                            opacity: ${isDrawn ? 0 : (animateSpread ? 0 : 1)};
+                            pointer-events: ${isDrawn || state.isRoundFinished ? 'none' : 'auto'};
+                        "
+                        data-target-transform="${targetTransform}"
+                        class="tarot-card-slot ${!isDrawn && !state.isRoundFinished ? 'selectable' : ''} focus:outline-none">
+                        <div class="tarot-card-lift">
+                            <span class="text-amber-200/90 text-xs sm:text-sm tracking-widest mb-1">✦ ✧ ✦</span>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-amber-200/80 bg-white/15 flex items-center justify-center shadow-inner">
+                                <span class="text-white font-display text-2xl sm:text-3xl drop-shadow-xs">?</span>
+                            </div>
+                            <span class="mt-1.5 text-[11px] sm:text-xs font-bold text-amber-100/90 tracking-wider">NO.${idx + 1}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            // 왼쪽에서 오른쪽으로 "촤라락!" 순차 전개 애니메이션 트리거
+            if (animateSpread) {
+                const totalSpreadDuration = Math.min(550, total * 22);
+                const stepDelay = total > 1 ? totalSpreadDuration / (total - 1) : 0;
+
+                requestAnimationFrame(() => {
+                    state.deck.forEach((_, idx) => {
+                        if (state.flippedIndices.has(idx)) return;
+                        const slotEl = document.getElementById(`tarot-slot-${idx}`);
+                        if (!slotEl) return;
+
+                        setTimeout(() => {
+                            slotEl.style.opacity = '1';
+                            slotEl.style.transform = slotEl.dataset.targetTransform;
+                        }, idx * stepDelay);
+                    });
+                });
+            }
+        }
+
+        function updateGameStatusHeader() {
+            const remaining = Math.max(0, state.pickCount - state.flippedIndices.size);
+            els.remainingPicksText.textContent = remaining;
+
+            if (state.isRoundFinished) {
+                els.gameStatusBadge.textContent = '추첨 완료';
+                els.gameStatusBadge.className = 'bg-amber-400 text-amber-950 text-xs font-bold px-2.5 py-1 rounded-full';
+                els.gameInstructionText.innerHTML = `오늘의 발표자 <span class="text-mint-600 font-black">${state.pickCount}명</span>이 모두 공개되었습니다!`;
+                els.autoPickBtn.disabled = true;
+                els.autoPickBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                els.gameStatusBadge.textContent = '진행 중';
+                els.gameStatusBadge.className = 'bg-mint-500 text-white text-xs font-bold px-2.5 py-1 rounded-full';
+                els.gameInstructionText.innerHTML = `부채꼴에서 카드를 <span class="text-mint-600 underline decoration-wavy decoration-limefresh-400">${remaining}장</span> 더 뽑아주세요!`;
+                els.autoPickBtn.disabled = false;
+                els.autoPickBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // 부채꼴에서 카드 1장 클릭 시 실행
+        function handleCardClick(index) {
+            if (state.isRoundFinished || state.isAutoPicking) return;
+            if (state.flippedIndices.has(index)) return;
+            if (state.flippedIndices.size >= state.pickCount) return;
+
+            revealCard(index);
+        }
+
+        /**
+         * 선택된 카드를 부채꼴 대열에서 위로 뽑아 올리고
+         * 상단 결과 무대에 배치한 뒤 3D 플립으로 뒤집어 이름/번호 공개
+         */
+        function revealCard(index) {
+            state.flippedIndices.add(index);
+            const item = state.deck[index];
+
+            // 1) 하단 부채꼴에서 해당 카드가 위로 쑥 뽑혀 사라지는 모션
+            const slotEl = document.getElementById(`tarot-slot-${index}`);
+            if (slotEl) {
+                slotEl.classList.remove('selectable');
+                slotEl.style.pointerEvents = 'none';
+                slotEl.style.transform += ' translateY(-55px) scale(1.12)';
+                slotEl.style.opacity = '0';
+            }
+
+            // 2) 상단 결과 무대 활성화 및 카드 생성
+            els.drawnPlaceholder.classList.add('hidden');
+            els.drawnCardsStage.classList.remove('hidden');
+            els.drawnCardsStage.classList.add('flex');
+
+            const drawnCardId = `drawn-card-${index}`;
+            const cardWrapper = document.createElement('div');
+            cardWrapper.id = drawnCardId;
+            // 뽑힌 카드가 한 줄에 깔끔하게 들어가도록 슬림한 규격 적용
+            const sizeClass = state.pickCount >= 5
+                ? 'w-16 h-22 sm:w-18 sm:h-24'
+                : 'revealed-card';
+
+            cardWrapper.className = `perspective-1000 ${sizeClass} animate-drawn-card`;
+            cardWrapper.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front p-1.5">
+                        <span class="text-white text-xl sm:text-2xl font-display">✦</span>
+                    </div>
+                    <div class="card-back p-1.5 text-center justify-between py-2">
+                        <span class="text-xs sm:text-sm leading-none">🌟</span>
+                        <span class="font-display text-sm sm:text-base md:text-lg text-mint-700 break-keep leading-tight px-0.5 line-clamp-2">
+                            ${escapeHtml(item.label)}
+                        </span>
+                        <span class="text-[9px] sm:text-[10px] font-bold text-limefresh-700 bg-limefresh-100 px-1.5 py-0.5 rounded-full leading-none">
+                            당첨!
+                        </span>
+                    </div>
+                </div>
+            `;
+            els.drawnCardsStage.appendChild(cardWrapper);
+
+            sfx.playFlip();
+            updateGameStatusHeader();
+
+            // 3) 무대에 올라온 직후 3D 플립으로 앞면 공개
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    cardWrapper.classList.add('card-flipped');
+                }, 90);
+            });
+
+            // 목표 인원수를 모두 뽑았는지 확인
+            if (state.flippedIndices.size >= state.pickCount) {
+                finishRound();
+            }
+        }
+
+        // 선생님을 위한 '운명의 자동 선택' 기능
+        function handleAutoPick() {
+            if (state.isRoundFinished || state.isAutoPicking || state.deck.length === 0) return;
+
+            const needed = state.pickCount - state.flippedIndices.size;
+            if (needed <= 0) return;
+
+            state.isAutoPicking = true;
+            const unflippedIndices = [];
+            for (let i = 0; i < state.deck.length; i++) {
+                if (!state.flippedIndices.has(i)) unflippedIndices.push(i);
+            }
+
+            const chosen = shuffleArray(unflippedIndices).slice(0, needed);
+
+            chosen.forEach((cardIdx, step) => {
+                setTimeout(() => {
+                    revealCard(cardIdx);
+                    if (step === chosen.length - 1) {
+                        state.isAutoPicking = false;
+                    }
+                }, step * 450);
+            });
+        }
+
+        // 라운드 종료 및 축하 연출
+        function finishRound() {
+            state.isRoundFinished = true;
+            updateGameStatusHeader();
+
+            // 부채꼴에 남은 미선택 카드 잠금 처리
+            state.deck.forEach((_, idx) => {
+                if (!state.flippedIndices.has(idx)) {
+                    const slotEl = document.getElementById(`tarot-slot-${idx}`);
+                    if (slotEl) {
+                        slotEl.classList.remove('selectable');
+                        slotEl.style.pointerEvents = 'none';
+                        slotEl.style.opacity = '0.45';
+                    }
+                }
+            });
+
+            // 당첨자 목록 추출 및 중복 방지 처리
+            const winners = Array.from(state.flippedIndices).map(idx => state.deck[idx]);
+            if (state.preventDuplicate) {
+                winners.forEach(w => state.excludedIds.add(w.id));
+                syncControlsAndRoster();
+            }
+
+            // 팡파레 & 폭죽 & 모달 표시 (마지막 카드가 뒤집힌 후 0.65초 뒤)
+            setTimeout(() => {
+                sfx.playFanfare();
+                confetti.burst();
+                openCelebrationModal(winners);
+            }, 650);
+        }
+
+        function openCelebrationModal(winners) {
+            els.winnersDisplayBox.innerHTML = winners.map(w => `
+                <div class="bg-gradient-to-br from-mint-50 to-limefresh-100 border-2 border-mint-400 rounded-2xl px-5 py-3 shadow-sm flex items-center gap-2">
+                    <span class="text-xl">👑</span>
+                    <span class="font-display text-2xl sm:text-3xl text-mint-700">${escapeHtml(w.label)}</span>
+                </div>
+            `).join('');
+
+            els.celebrationModal.classList.remove('hidden');
+            els.celebrationModal.classList.add('flex');
+        }
+
+        function closeCelebrationModal() {
+            els.celebrationModal.classList.add('hidden');
+            els.celebrationModal.classList.remove('flex');
+        }
+
+        /**
+         * ============================================================================
+         * 8. 명단 관리 액션 함수 (추가, 수정, 삭제, 자동생성, 초기화)
+         * ============================================================================
+         */
+        function addRosterItem(labelText) {
+            const trimmed = labelText.trim();
+            if (!trimmed) {
+                showToast('이름이나 번호를 입력해 주세요!', 'warn');
+                return;
+            }
+            if (state.roster.length >= 60) {
+                showToast('최대 60명까지 등록할 수 있습니다.', 'warn');
+                return;
+            }
+
+            state.roster.push({
+                id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                label: trimmed
+            });
+
+            sfx.playPop();
+            syncControlsAndRoster();
+            startNewCardRound(false);
+        }
+
+        window.removeRosterItem = function(id) {
+            sfx.playPop();
+            state.roster = state.roster.filter(item => item.id !== id);
+            state.excludedIds.delete(id);
+            syncControlsAndRoster();
+            startNewCardRound(false);
+        };
+
+        window.restoreExcludedItem = function(id) {
+            sfx.playPop();
+            state.excludedIds.delete(id);
+            syncControlsAndRoster();
+            startNewCardRound(false);
+            showToast('해당 학생이 다시 후보에 포함되었습니다!');
+        };
+
+        window.resetExcludedAll = function() {
+            sfx.playPop();
+            state.excludedIds.clear();
+            syncControlsAndRoster();
+            startNewCardRound(true);
+            showToast('제외 명단이 초기화되었습니다!');
+        };
+
+        window.openEditModal = function(id) {
+            const target = state.roster.find(item => item.id === id);
+            if (!target) return;
+
+            sfx.playPop();
+            state.editingItemId = id;
+            els.editModalInput.value = target.label;
+            els.editModal.classList.remove('hidden');
+            els.editModal.classList.add('flex');
+            setTimeout(() => els.editModalInput.focus(), 50);
+        };
+
+        function closeEditModal() {
+            state.editingItemId = null;
+            els.editModal.classList.add('hidden');
+            els.editModal.classList.remove('flex');
+        }
+
+        function saveEditedItem() {
+            const newVal = els.editModalInput.value.trim();
+            if (!newVal) {
+                showToast('내용을 비워둘 수 없습니다!', 'warn');
+                return;
+            }
+            const target = state.roster.find(item => item.id === state.editingItemId);
+            if (target) {
+                target.label = newVal;
+                sfx.playPop();
+                syncControlsAndRoster();
+                startNewCardRound(false);
+                showToast('항목이 수정되었습니다!');
+            }
+            closeEditModal();
+        }
+
+        function handleAutoGenerateRange() {
+            const start = parseInt(els.rangeStartInput.value, 10);
+            const end = parseInt(els.rangeEndInput.value, 10);
+
+            if (isNaN(start) || isNaN(end) || start < 1 || end < start) {
+                showToast('올바른 시작 번호와 끝 번호를 입력해 주세요!', 'warn');
+                return;
+            }
+            if (end - start + 1 > 60) {
+                showToast('한 번에 최대 60번까지만 자동 생성할 수 있습니다.', 'warn');
+                return;
+            }
+
+            state.roster = [];
+            state.excludedIds.clear();
+
+            for (let num = start; num <= end; num++) {
+                state.roster.push({
+                    id: `auto_${num}_${Date.now()}`,
+                    label: `${num}번`
+                });
+            }
+
+            syncControlsAndRoster();
+            startNewCardRound(true);
+            showToast(`${start}번 ~ ${end}번 명단이 생성되었습니다! 🎉`);
+        }
+
+        /**
+         * ============================================================================
+         * 9. 이벤트 리스너 연결
+         * ============================================================================
+         */
+        function bindEvents() {
+            // 효과음 토글
+            els.soundToggleBtn.addEventListener('click', () => {
+                const isOn = sfx.toggle();
+                els.soundIcon.textContent = isOn ? '🔊' : '🔇';
+                els.soundLabel.textContent = isOn ? '효과음 ON' : '효과음 OFF';
+                showToast(isOn ? '효과음이 켜졌습니다 🔊' : '효과음이 꺼졌습니다 🔇');
+            });
+
+            // 뽑을 인원수 증감
+            els.pickMinusBtn.addEventListener('click', () => {
+                if (state.pickCount > 1) {
+                    state.pickCount--;
+                    sfx.playPop();
+                    syncControlsAndRoster();
+                    if (!state.isRoundFinished) updateGameStatusHeader();
+                }
+            });
+
+            els.pickPlusBtn.addEventListener('click', () => {
+                const eligibleCount = getEligibleCandidates().length;
+                if (state.pickCount < eligibleCount) {
+                    state.pickCount++;
+                    sfx.playPop();
+                    syncControlsAndRoster();
+                    if (!state.isRoundFinished) updateGameStatusHeader();
+                } else {
+                    showToast(`남은 후보(${eligibleCount}명)보다 많이 뽑을 수 없어요!`, 'warn');
+                }
+            });
+
+            // 중복 방지 토글
+            els.dedupToggleBtn.addEventListener('click', () => {
+                state.preventDuplicate = !state.preventDuplicate;
+                sfx.playPop();
+                syncControlsAndRoster();
+                startNewCardRound(false);
+                showToast(state.preventDuplicate ? '중복 방지 ON (뽑힌 학생 제외)' : '중복 방지 OFF (전체 명단 추첨)');
+            });
+
+            // 제외 초기화 버튼
+            els.resetExcludedBtn.addEventListener('click', window.resetExcludedAll);
+
+            // 명단 관리 패널 열기/닫기
+            els.toggleRosterBtn.addEventListener('click', () => {
+                sfx.playPop();
+                const isHidden = els.rosterPanel.classList.contains('hidden');
+                if (isHidden) {
+                    els.rosterPanel.classList.remove('hidden');
+                    els.rosterPanel.classList.add('flex');
+                    els.rosterArrow.classList.add('rotate-180');
+                } else {
+                    els.rosterPanel.classList.add('hidden');
+                    els.rosterPanel.classList.remove('flex');
+                    els.rosterArrow.classList.remove('rotate-180');
+                }
+            });
+
+            // 명단 추가 폼
+            els.addItemForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                addRosterItem(els.itemNameInput.value);
+                els.itemNameInput.value = '';
+            });
+
+            // 번호 자동 생성
+            els.autoGenerateBtn.addEventListener('click', handleAutoGenerateRange);
+
+            // 전체 비우기
+            els.clearAllBtn.addEventListener('click', () => {
+                if (state.roster.length === 0) return;
+                sfx.playPop();
+                state.roster = [];
+                state.excludedIds.clear();
+                syncControlsAndRoster();
+                renderEmptyCardState();
+                showToast('명단을 모두 비웠습니다.');
+            });
+
+            // 카드 섞기 & 배치 버튼
+            els.shuffleStartBtn.addEventListener('click', () => {
+                closeCelebrationModal();
+                startNewCardRound(true);
+            });
+
+            // 운명의 자동 선택 버튼
+            els.autoPickBtn.addEventListener('click', handleAutoPick);
+
+            // 수정 모달 버튼들
+            els.editCancelBtn.addEventListener('click', closeEditModal);
+            els.editSaveBtn.addEventListener('click', saveEditedItem);
+            els.editModalInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') saveEditedItem();
+                if (e.key === 'Escape') closeEditModal();
+            });
+
+            // 축하 모달 버튼들
+            els.modalCloseViewBtn.addEventListener('click', () => {
+                sfx.playPop();
+                closeCelebrationModal();
+            });
+            els.modalNextRoundBtn.addEventListener('click', () => {
+                closeCelebrationModal();
+                startNewCardRound(true);
+            });
+
+            // 화면 회전 및 리사이즈 시 부채꼴 스프레드 간격 즉시 재계산
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    if (state.deck.length > 0) {
+                        renderTarotFanSpread(false);
+                    }
+                }, 120);
+            });
+        }
+
+        // 앱 초기화 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            bindEvents();
+            syncControlsAndRoster();
+            startNewCardRound(false);
+        });
+    </script>
+</body>
+</html>
